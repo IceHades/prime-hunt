@@ -748,6 +748,8 @@
             liveOk: "Live-Daten geladen.",
             liveBlocked: "Live-Laden ist hier blockiert. Bitte Daten einfügen.",
             noData: "Noch keine Daten geladen. Klick oben auf „Daten laden“.",
+            fissStale: (m) =>
+              `Die Riss-Daten von warframestat.us sind gerade veraltet (neuester Riss vor ${m} Min gestartet). Im Spiel können mehr Risse offen sein als hier angezeigt.`,
           },
           en: {
             title: "Prime Hunt Planner",
@@ -834,6 +836,8 @@
             liveOk: "Live data loaded.",
             liveBlocked: "Live loading is blocked here. Please paste the data.",
             noData: "No data loaded yet. Click “Load data” at the top.",
+            fissStale: (m) =>
+              `The fissure data from warframestat.us is currently out of date (newest fissure started ${m} min ago). More fissures may be open in-game than shown here.`,
           },
         };
         const load = () => {
@@ -958,6 +962,7 @@
               type: String(f.missionType || ""),
               enemy: String(f.enemy || ""),
               exp: new Date(f.expiry),
+              act: new Date(f.activation || 0).getTime() || 0,
               storm: !!f.isStorm,
               hard: !!f.isHard,
               gone: !!f.expired,
@@ -1197,26 +1202,33 @@
         function renderFiss() {
           const now = Date.now(),
             list = D.fissures.filter((f) => f.exp > now);
+          const newest = Math.max(0, ...D.fissures.map((f) => f.act)),
+            age = newest ? Math.round((now - newest) / 60000) : 0;
+          const stale =
+            newest && age >= 30
+              ? `<p class="note" role="note" style="grid-column:1/-1;margin:0 0 4px"><strong>${esc(t("warnH"))}</strong> ${esc(t("fissStale", age))}</p>`
+              : "";
           if (!list.length) {
             $("#fiss").innerHTML =
-              `<p class="empty">${esc(D.source === "live" ? t("noFissLive") : t("noFissOther"))}</p>`;
+              stale +
+              `<p class="empty">${esc(D.source === "live" || D.fissures.length ? t("noFissLive") : t("noFissOther"))}</p>`;
             return;
           }
-          $("#fiss").innerHTML = TIERS.filter((ti) =>
-            list.some((f) => f.tier === ti),
-          )
-            .map(
-              (ti) =>
-                `<div class="tier"><h3>${esc(ti)}</h3>${list
-                  .filter((f) => f.tier === ti)
-                  .sort((a, b) => a.exp - b.exp)
-                  .map((f) => {
-                    const m = Math.max(0, Math.round((f.exp - now) / 60000));
-                    return `<p>${esc(f.type)}${f.hard ? `<span class="tag">${esc(t("steel"))}</span>` : ""}${f.storm ? '<span class="tag">Railjack</span>' : ""}<small>${esc(f.node)} · ${esc(f.enemy)} · ${esc(left(m))}</small></p>`;
-                  })
-                  .join("")}</div>`,
-            )
-            .join("");
+          $("#fiss").innerHTML =
+            stale +
+            TIERS.filter((ti) => list.some((f) => f.tier === ti))
+              .map(
+                (ti) =>
+                  `<div class="tier"><h3>${esc(ti)}</h3>${list
+                    .filter((f) => f.tier === ti)
+                    .sort((a, b) => a.exp - b.exp)
+                    .map((f) => {
+                      const m = Math.max(0, Math.round((f.exp - now) / 60000));
+                      return `<p>${esc(f.type)}${f.hard ? `<span class="tag">${esc(t("steel"))}</span>` : ""}${f.storm ? '<span class="tag">Railjack</span>' : ""}<small>${esc(f.node)} · ${esc(f.enemy)} · ${esc(left(m))}</small></p>`;
+                    })
+                    .join("")}</div>`,
+              )
+              .join("");
         }
         function renderAll() {
           const st = {
