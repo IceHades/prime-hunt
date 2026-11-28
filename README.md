@@ -7,6 +7,15 @@ Pick the Prime sets you want, tick off the parts you already own, and instantly 
 > Warframe and all related names, content and materials are trademarks and/or copyrights of Digital Extremes Ltd.
 > No official logos or game assets are used.
 
+### Storage
+
+Everything is stored in your Browser.
+
+> [!WARNING]
+> **Your wishlist lives only in your browser.**
+> Clearing your browsing history or site data, or using private/incognito mode, **permanently deletes your list**.
+> It is not synced between devices or browsers, and there is no server-side backup.
+
 ## Features
 
 - **Prime set search**: find any Prime set that drops from relics
@@ -15,7 +24,7 @@ Pick the Prime sets you want, tick off the parts you already own, and instantly 
 - **Farmable or vaulted**: shows where a relic currently drops (planet, node, mission type, rotation) or marks it as vaulted
 - **Best relics right now**: ranks relics by how many of your missing parts they contain
 - **Active Void Fissures**: grouped by tier, with time remaining and Steel Path / Railjack tags
-- **Multilingual**: follows the browser language (German and English; everything else falls back to English), with a manual language switch
+- **Multilingual**: English by default, German available via the language switch (your choice is remembered)
 - **Offline fallback**: the last loaded dataset is cached, and data can also be imported by hand
 
 ## How it works
@@ -35,37 +44,6 @@ All game data comes from the community project [WFCD](https://github.com/WFCD) (
 A relic counts as **farmable** if it appears in the regular (non-event) mission rewards. Otherwise it counts as **vaulted**.
 
 If the live requests fail, the page uses the last cached dataset. If there is none, it shows clearly labelled sample data. You can also load the data by hand with the **Load data** dialog: paste the JSON or pick a saved `.json` file.
-
-### Storage
-
-Everything is stored in the visitor's browser via `localStorage`. Nothing is sent to or stored on a server operated by this project.
-
-> [!WARNING]
-> **Your wishlist lives only in your browser.**
-> Clearing your browsing history or site data, or using private/incognito mode, **permanently deletes your list**.
-> It is not synced between devices or browsers, and there is no server-side backup.
-
-| Key | Contents |
-|---|---|
-| `pjp-v1` | Wishlist, owned parts, selected refinement, language |
-| `pjp-data` | Cached copy of the last loaded relic and mission data |
-
-## Running locally
-
-Download or clone the repository and open `index.html` in a browser:
-
-```bash
-git clone https://github.com/<your-username>/<repo-name>.git
-cd <repo-name>
-xdg-open index.html   # Linux; on macOS use `open`, on Windows just double-click
-```
-
-Some browsers restrict network requests from `file://` pages. If live data does not load, serve the folder with a local web server instead:
-
-```bash
-python3 -m http.server 8000
-# then open http://localhost:8000
-```
 
 ## Privacy
 
