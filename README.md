@@ -72,6 +72,10 @@ If the live requests fail, the page uses the last cached dataset. If there is no
 Questions, bug reports or feedback? Reach me at icehades@pm.me
 or open an [issue](https://github.com/IceHades/prime-hunt/issues).
 
+**Rights holders:** If you are a rights holder (e.g. Digital Extremes or the maintainers
+of one of the data sources) and do not want your content or data used in this project,
+please contact me at the address above. I will remove or change the affected content promptly.
+
 ## License
 
 The source code of this project is released under the [MIT License](LICENSE).
