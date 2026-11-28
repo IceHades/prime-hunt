@@ -31,15 +31,24 @@ Everything is stored in your Browser.
 
 The whole site is a single static `index.html`. There is no build step, no backend and no dependencies.
 
+### Request rate
+
+The page is designed to keep the load on the WFCD servers low:
+
+- **Drop data** (relics and mission rewards, about 3.5 MB together) is fetched **at most once every 24 hours** per browser. In between, the copy saved in `localStorage` is used. The browser's HTTP cache is allowed as well.
+- **Fissures** (a few KB) are fetched on page load and refreshed **every 5 minutes** while the tab is visible. Hidden tabs make no requests.
+- **Retry live** in the _Load data_ dialog forces a full refresh.
+  If the live requests fail, the page uses the last cached dataset, however old. You can also load the data by hand with the **Load data** dialog: paste the JSON or pick a saved `.json` file.
+
 ### Data sources
 
 All game data comes from the community project [WFCD](https://github.com/WFCD) ([warframestat.us](https://docs.warframestat.us)):
 
-| Data | Endpoint |
-|---|---|
-| Relic contents | `https://drops.warframestat.us/data/relics.json` |
-| Mission rewards (farmable / vaulted) | `https://drops.warframestat.us/data/missionRewards.json` |
-| Active fissures | `https://api.warframestat.us/pc/fissures?language=<lang>` |
+| Data                                 | Endpoint                                                  |
+| ------------------------------------ | --------------------------------------------------------- |
+| Relic contents                       | `https://drops.warframestat.us/data/relics.json`          |
+| Mission rewards (farmable / vaulted) | `https://drops.warframestat.us/data/missionRewards.json`  |
+| Active fissures                      | `https://api.warframestat.us/pc/fissures?language=<lang>` |
 
 A relic counts as **farmable** if it appears in the regular (non-event) mission rewards. Otherwise it counts as **vaulted**.
 

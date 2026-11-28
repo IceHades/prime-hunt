@@ -1,0 +1,1365 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prime Hunt Planner</title>
+    <meta
+      name="description"
+      content="Unofficial Warframe fan tool: plan your Prime farming, see which relics you need, whether they are vaulted and which Void Fissures are open."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M16 2 28 16 16 30 4 16Z%27 fill=%27%238f6a17%27/%3E%3Cpath d=%27M16 9 22 16 16 23 10 16Z%27 fill=%27%234cc9c0%27/%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#f3efe4, #14130f);
+        --ink: light-dark(#1c1a15, #efe9da);
+        --card: light-dark(#fffdf7, #1e1c17);
+        --line: light-dark(#dcd2bb, #3b362c);
+        --gold: light-dark(#8f6a17, #d9b45a);
+        --void: light-dark(#0b7570, #4cc9c0);
+        --mute: light-dark(#655e4e, #a89f8a);
+        --rust: light-dark(#9c3d27, #e48a72);
+        --soft: light-dark(#ebe4d3, #26231d);
+        --head:
+          "Rajdhani", "Bahnschrift", "DIN Alternate", "Roboto Condensed",
+          "Arial Narrow", system-ui, sans-serif;
+      }
+      :root[data-theme="light"] {
+        color-scheme: light;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.55 system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          Ubuntu,
+          "Noto Sans",
+          sans-serif;
+        overflow-x: clip;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--head);
+        line-height: 1.05;
+        margin: 0;
+        text-wrap: balance;
+        letter-spacing: 0.01em;
+      }
+      .wrap {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 0 max(4vw, 16px);
+      }
+      header.top {
+        border-bottom: 3px solid var(--gold);
+        background: var(--soft);
+      }
+      header.top .wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 24px;
+        align-items: end;
+        justify-content: space-between;
+        padding-block: 24px 18px;
+      }
+      h1 {
+        font-size: clamp(32px, 5vw, 46px);
+        font-weight: 700;
+      }
+      .sub {
+        margin: 6px 0 0;
+        color: var(--mute);
+        max-width: 62ch;
+      }
+      .stat {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      .pill {
+        font-size: 14px;
+        padding: 6px 12px;
+        border-radius: 99px;
+        border: 1px solid var(--line);
+        background: var(--card);
+      }
+      .pill.live {
+        border-color: var(--void);
+        color: var(--void);
+      }
+      .pill.warn {
+        border-color: var(--rust);
+        color: var(--rust);
+      }
+      button,
+      select,
+      input,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        min-height: 44px;
+        padding: 0 16px;
+        border-radius: 8px;
+        border: 1px solid var(--gold);
+        background: var(--card);
+        cursor: pointer;
+        font-weight: 600;
+      }
+      button:hover {
+        background: var(--soft);
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      button.main {
+        background: var(--gold);
+        color: var(--bg);
+        border-color: var(--gold);
+      }
+      :focus-visible {
+        outline: 3px solid var(--void);
+        outline-offset: 2px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+        gap: 28px;
+        padding-block: 28px;
+      }
+      @media (max-width: 860px) {
+        .grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      h2 {
+        font-size: 26px;
+        font-weight: 700;
+        margin-bottom: 12px;
+      }
+      .search input,
+      select {
+        width: 100%;
+        min-height: 44px;
+        font-size: 16px;
+        padding: 0 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--card);
+      }
+      #lang {
+        width: auto;
+      }
+      .search ul {
+        list-style: none;
+        margin: 10px 0 0;
+        padding: 0;
+        max-height: 560px;
+        overflow: auto;
+        border-top: 1px solid var(--line);
+      }
+      .search li {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 2px;
+        border-bottom: 1px solid var(--line);
+      }
+      .search li small {
+        display: block;
+        color: var(--mute);
+        font-size: 13px;
+      }
+      .search li button {
+        min-height: 38px;
+        padding: 0 10px;
+        font-size: 14px;
+        flex: none;
+      }
+      .empty {
+        color: var(--mute);
+        padding: 16px 0;
+      }
+      .tools {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 14px;
+      }
+      .tools label {
+        font-size: 14px;
+        color: var(--mute);
+      }
+      .tools select {
+        width: auto;
+      }
+      .sets {
+        display: grid;
+        gap: 16px;
+      }
+      .set {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 16px 18px;
+      }
+      .set header {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .set h3 {
+        font-size: 24px;
+        font-weight: 700;
+        flex: 1;
+      }
+      .count {
+        font-family: var(--head);
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--gold);
+        white-space: nowrap;
+      }
+      .set header button {
+        min-height: 36px;
+        font-size: 13px;
+        border-color: var(--line);
+        color: var(--mute);
+      }
+      .bar {
+        height: 6px;
+        background: var(--soft);
+        border-radius: 9px;
+        margin: 10px 0 6px;
+        overflow: hidden;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        background: var(--void);
+        transition: width 0.3s;
+      }
+      .set ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .set li {
+        padding: 10px 0;
+        border-top: 1px solid var(--line);
+      }
+      .set li:first-child {
+        border-top: 0;
+      }
+      .set li label {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        font-weight: 600;
+        cursor: pointer;
+        min-height: 32px;
+      }
+      .set li input {
+        width: 20px;
+        height: 20px;
+        accent-color: var(--void);
+      }
+      .set li.got label {
+        color: var(--mute);
+        text-decoration: line-through;
+      }
+      .set li.got .chips {
+        display: none;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 6px 0 0 30px;
+      }
+      .chip {
+        font-size: 13px;
+        padding: 3px 9px;
+        border-radius: 6px;
+        border: 1px solid var(--line);
+        white-space: nowrap;
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .chip em {
+        font-style: normal;
+        color: var(--mute);
+      }
+      .chip.farm {
+        border-color: var(--void);
+      }
+      .chip.vault {
+        border-style: dashed;
+        color: var(--rust);
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--void);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--void) 25%, transparent);
+      }
+      .note {
+        margin-top: 14px;
+        padding: 10px 14px;
+        border-left: 4px solid var(--rust);
+        background: var(--soft);
+        border-radius: 6px;
+        font-size: 14px;
+      }
+      .legend {
+        font-size: 13px;
+        color: var(--mute);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 16px;
+        margin-top: 12px;
+      }
+      .band {
+        padding-block: 28px;
+        border-top: 1px solid var(--line);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 15px;
+      }
+      th {
+        text-align: left;
+        font-size: 13px;
+        color: var(--mute);
+        font-weight: 600;
+        padding: 6px 8px;
+        border-bottom: 2px solid var(--gold);
+      }
+      td {
+        padding: 9px 8px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      td b {
+        font-family: var(--head);
+        font-size: 18px;
+        white-space: nowrap;
+      }
+      .ok {
+        color: var(--void);
+      }
+      .no {
+        color: var(--rust);
+      }
+      .fiss {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: 14px;
+      }
+      .tier {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px 14px;
+      }
+      .tier h3 {
+        font-size: 20px;
+        color: var(--gold);
+        margin-bottom: 6px;
+      }
+      .tier p {
+        margin: 0;
+        padding: 7px 0;
+        border-top: 1px solid var(--line);
+        font-size: 14px;
+      }
+      .tier p small {
+        display: block;
+        color: var(--mute);
+      }
+      .tag {
+        font-size: 12px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 0 5px;
+        margin-left: 4px;
+      }
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgb(0 0 0/0.5);
+        display: none;
+        align-items: start;
+        justify-content: center;
+        padding: 24px 12px;
+        overflow: auto;
+        z-index: 9;
+      }
+      .overlay.open {
+        display: flex;
+      }
+      .dlg {
+        background: var(--card);
+        border-radius: 14px;
+        max-width: 720px;
+        width: 100%;
+        padding: 22px;
+        border-top: 4px solid var(--gold);
+      }
+      .dlg ol {
+        padding-left: 20px;
+      }
+      .dlg li {
+        margin-bottom: 14px;
+      }
+      .dlg textarea {
+        width: 100%;
+        height: 80px;
+        font-size: 13px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--bg);
+        padding: 8px;
+      }
+      .dlg a {
+        color: var(--void);
+        overflow-wrap: anywhere;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: flex-end;
+        margin-top: 12px;
+      }
+      .msg {
+        font-size: 14px;
+        color: var(--rust);
+        min-height: 1.4em;
+      }
+      footer {
+        font-size: 13px;
+        color: var(--mute);
+        padding-block: 24px 40px;
+        border-top: 1px solid var(--line);
+      }
+      footer a {
+        color: inherit;
+      }
+      footer p {
+        margin: 0 0 4px;
+      }
+      @media (max-width: 600px) {
+        table {
+          font-size: 13px;
+        }
+        .stack thead {
+          display: none;
+        }
+        .stack tr {
+          display: grid;
+          padding-block: 10px;
+        }
+        .stack td {
+          display: flow-root;
+          border: 0;
+          padding: 3px 0;
+          padding-inline-start: 8em;
+          text-align: start;
+        }
+        .stack td::before {
+          content: attr(data-l);
+          float: inline-start;
+          width: 7.5em;
+          margin-inline-start: -8em;
+          white-space: normal;
+          color: var(--mute);
+        }
+        .stack td:empty {
+          display: none;
+        }
+        .chips {
+          margin-left: 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .bar i {
+          transition: none;
+        }
+      }
+    </style>
+    <script>
+      new MutationObserver(() => {
+        for (const c of document.querySelectorAll(".stack td:not([data-l])")) {
+          let i = 0,
+            p = c;
+          while ((p = p.previousElementSibling)) i += p.colSpan;
+          c.dataset.l = c.closest("table").rows[0].cells[i]?.textContent || "";
+        }
+      }).observe(document, { childList: true, subtree: true });
+    </script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap">
+        <div>
+          <h1 data-i="title">Prime Hunt Planner</h1>
+          <p class="sub" data-i="sub"></p>
+        </div>
+        <div class="stat">
+          <span class="pill" id="status"></span
+          ><button id="openData" data-i="loadData"></button>
+          <select id="lang" aria-label="Sprache / Language">
+            <option value="en">English</option>
+            <option value="de">Deutsch</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="grid">
+        <section class="search" aria-labelledby="h-s">
+          <h2 id="h-s" data-i="searchH"></h2>
+          <input id="q" type="search" autocomplete="off" />
+          <ul id="res"></ul>
+        </section>
+        <section aria-labelledby="h-w">
+          <h2 id="h-w" data-i="wishH"></h2>
+          <div class="tools">
+            <label for="ref" data-i="refLabel"></label>
+            <select id="ref">
+              <option value="Intact"></option>
+              <option value="Exceptional"></option>
+              <option value="Flawless"></option>
+              <option value="Radiant"></option>
+            </select>
+          </div>
+          <div class="sets" id="sets"></div>
+          <div class="legend">
+            <span
+              ><span class="chip farm" data-i="relic"></span>
+              <span data-i="legFarm"></span></span
+            ><span
+              ><span class="chip vault" data-i="relic"></span>
+              <span data-i="legVault"></span></span
+            ><span
+              ><i class="dot" style="display: inline-block"></i>
+              <span data-i="legOpen"></span
+            ></span>
+          </div>
+          <p class="note" role="note">
+            <strong data-i="warnH"></strong> <span data-i="warn"></span>
+          </p>
+        </section>
+      </div>
+      <section class="band" aria-labelledby="h-b">
+        <h2 id="h-b" data-i="bestH"></h2>
+        <div id="best"></div>
+      </section>
+      <section class="band" aria-labelledby="h-f">
+        <h2 id="h-f" data-i="fissH"></h2>
+        <div class="fiss" id="fiss"></div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <p data-i="foot1"></p>
+        <p>
+          <span data-i="foot2"></span>
+          <a href="https://docs.warframestat.us">warframestat.us</a>
+        </p>
+        <p data-i="foot3"></p>
+      </div>
+    </footer>
+
+    <div
+      class="overlay"
+      id="dlg"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="h-d"
+    >
+      <div class="dlg">
+        <h2 id="h-d" data-i="dlgH"></h2>
+        <p data-i="dlgP"></p>
+        <ol>
+          <li>
+            <b data-i="d1"></b><br /><a id="u1"></a
+            ><textarea id="tRel"></textarea
+            ><input
+              type="file"
+              accept=".json,application/json"
+              data-for="tRel"
+            />
+          </li>
+          <li>
+            <b data-i="d2"></b><br /><a id="u2"></a
+            ><textarea id="tMis"></textarea
+            ><input
+              type="file"
+              accept=".json,application/json"
+              data-for="tMis"
+            />
+          </li>
+          <li>
+            <b data-i="d3"></b><br /><a id="u3"></a
+            ><textarea id="tFis"></textarea
+            ><input
+              type="file"
+              accept=".json,application/json"
+              data-for="tFis"
+            />
+          </li>
+        </ol>
+        <p class="msg" id="dmsg"></p>
+        <div class="row">
+          <button id="retry" data-i="retry"></button
+          ><button id="close" data-i="close"></button
+          ><button class="main" id="apply" data-i="apply"></button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      {
+        const $ = (s) => document.querySelector(s);
+        const esc = (v) =>
+          String(v ?? "").replace(
+            /[&<>"']/g,
+            (c) =>
+              ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;",
+              })[c],
+          );
+
+        const T = {
+          de: {
+            title: "Prime-Jagd-Planer",
+            sub: "Wähle Prime-Sets aus, hak ab, was du hast, und sieh sofort, welche Relikte du brauchst, ob sie farmbar sind und welche Void-Risse gerade offen sind.",
+            loadData: "Daten laden",
+            searchH: "Prime-Sets suchen",
+            searchPh: "z. B. Saryn, Soma, Kestrel …",
+            searchAria: "Prime-Set suchen",
+            wishH: "Deine Wunschliste",
+            refLabel: "Veredelung für Chancen",
+            Intact: "Intakt",
+            Exceptional: "Außergewöhnlich",
+            Flawless: "Makellos",
+            Radiant: "Strahlend",
+            relic: "Relikt",
+            legFarm: "farmbar",
+            legVault: "vaulted (nur Handel)",
+            legOpen: "passender Riss gerade offen",
+            bestH: "Diese Relikte lohnen sich gerade",
+            fissH: "Aktive Void-Risse",
+            foot1:
+              "Inoffizielle Fan-Seite, nicht mit Digital Extremes verbunden oder von ihnen autorisiert. Warframe ist eine Marke von Digital Extremes Ltd.",
+            foot2: "Daten: Community-Projekt WFCD –",
+            foot3:
+              "Deine Liste wird nur in deinem Browser gespeichert (localStorage), nicht auf einem Server.",
+            warnH: "Achtung:",
+            warn: "Deine Liste wird nur in diesem Browser gespeichert. Wenn du den Browserverlauf bzw. die Website-Daten löschst oder im privaten Modus surfst, ist sie weg. Auf anderen Geräten oder Browsern siehst du sie nicht.",
+            dlgH: "Echte Daten laden",
+            dlgP: "Die Seite versucht die Daten automatisch zu laden. Wo das blockiert ist, kannst du sie selbst holen: Link öffnen, alles markieren und kopieren, hier einfügen – oder die gespeicherte .json-Datei wählen.",
+            d1: "Relikt-Inhalte (Pflicht)",
+            d2: "Missions-Belohnungen (für „farmbar / vaulted“)",
+            d3: "Aktive Risse (optional, veraltet schnell)",
+            retry: "Live neu versuchen",
+            close: "Schließen",
+            apply: "Übernehmen",
+            parts: (n) => `${n} ${n === 1 ? "Teil" : "Teile"}`,
+            fullyVaulted: "komplett vaulted",
+            onList: "Auf Liste",
+            add: "Hinzufügen",
+            noSet: "Kein Prime-Set gefunden.",
+            emptyWish: "Noch leer. Such links ein Prime-Set und füg es hinzu.",
+            notInData: "In den aktuellen Daten nicht enthalten.",
+            remove: "Entfernen",
+            removeAria: (s) => `${s} entfernen`,
+            noRelics: "keine Relikte",
+            riftOpen: "Riss offen",
+            set: "Set",
+            farmUnknown: "Farm-Status unbekannt",
+            vaulted: "Vaulted – nur über Handel",
+            more: (n) => `+${n} weitere`,
+            rot: "Rot.",
+            bestEmpty:
+              "Sobald du Sets auf der Liste hast, erscheinen hier die Relikte mit den meisten fehlenden Teilen.",
+            thRelic: "Relikt",
+            thNeed: "Brauchst du daraus",
+            thWhere: "Wo farmen",
+            thNow: "Riss jetzt",
+            yes: "Ja, offen",
+            no: "Nein",
+            noFissLive: "Keine aktiven Risse in den Daten.",
+            noFissOther:
+              "Keine aktuellen Riss-Daten. Live laden oder über „Daten laden“ einfügen.",
+            left: "noch",
+            min: (m) => `${m} Min`,
+            hm: (h, m) => `${h} Std ${m} Min`,
+            steel: "Stahlpfad",
+            stLoading: "Lade Live-Daten …",
+            stLive: (t) => `Live-Daten · ${t}`,
+            stImport: "Importierte Daten",
+            stCache: (d) => `Drop-Daten vom ${d}`,
+            stNone: "Keine Daten geladen",
+            Common: "Häufig",
+            Uncommon: "Ungewöhnlich",
+            Rare: "Selten",
+            eNoList: "Keine Relikt-Liste gefunden.",
+            eEmpty: "Relikt-Liste ist leer oder hat ein unbekanntes Format.",
+            eMis: "In den Missions-Belohnungen wurden keine Relikte gefunden.",
+            eFis: "Riss-Daten sind keine Liste.",
+            eNeedRel:
+              "Bitte mindestens die Relikt-Inhalte (Schritt 1) einfügen.",
+            eJSON: "Das ist kein gültiges JSON – wurde wirklich alles kopiert?",
+            eFile: "Datei konnte nicht gelesen werden.",
+            trying: "Versuche …",
+            liveOk: "Live-Daten geladen.",
+            liveBlocked: "Live-Laden ist hier blockiert. Bitte Daten einfügen.",
+            noData: "Noch keine Daten geladen. Klick oben auf „Daten laden“.",
+          },
+          en: {
+            title: "Prime Hunt Planner",
+            sub: "Pick Prime sets, tick off what you own and instantly see which relics you need, whether they can be farmed and which Void Fissures are open right now.",
+            loadData: "Load data",
+            searchH: "Search Prime sets",
+            searchPh: "e.g. Saryn, Soma, Kestrel …",
+            searchAria: "Search Prime set",
+            wishH: "Your wishlist",
+            refLabel: "Refinement for chances",
+            Intact: "Intact",
+            Exceptional: "Exceptional",
+            Flawless: "Flawless",
+            Radiant: "Radiant",
+            relic: "Relic",
+            legFarm: "farmable",
+            legVault: "vaulted (trade only)",
+            legOpen: "matching fissure open now",
+            bestH: "Relics worth running now",
+            fissH: "Active Void Fissures",
+            foot1:
+              "Unofficial fan site, not affiliated with or endorsed by Digital Extremes. Warframe is a trademark of Digital Extremes Ltd.",
+            foot2: "Data: community project WFCD –",
+            foot3:
+              "Your list is stored only in your browser (localStorage), never on a server.",
+            warnH: "Heads-up:",
+            warn: "Your list is stored only in this browser. Clearing your browsing history or site data, or using private mode, deletes it. It does not sync to other devices or browsers.",
+            dlgH: "Load real data",
+            dlgP: "The page tries to load the data automatically. Where that is blocked, fetch it yourself: open the link, select all, copy and paste it here – or pick the saved .json file.",
+            d1: "Relic contents (required)",
+            d2: "Mission rewards (for “farmable / vaulted”)",
+            d3: "Active fissures (optional, goes stale fast)",
+            retry: "Retry live",
+            close: "Close",
+            apply: "Apply",
+            parts: (n) => `${n} ${n === 1 ? "part" : "parts"}`,
+            fullyVaulted: "fully vaulted",
+            onList: "On list",
+            add: "Add",
+            noSet: "No Prime set found.",
+            emptyWish:
+              "Empty so far. Search a Prime set on the left and add it.",
+            notInData: "Not included in the current data.",
+            remove: "Remove",
+            removeAria: (s) => `Remove ${s}`,
+            noRelics: "no relics",
+            riftOpen: "Fissure open",
+            set: "Set",
+            farmUnknown: "Farm status unknown",
+            vaulted: "Vaulted – trade only",
+            more: (n) => `+${n} more`,
+            rot: "Rot.",
+            bestEmpty:
+              "Once you have sets on your list, the relics covering the most missing parts show up here.",
+            thRelic: "Relic",
+            thNeed: "You need from it",
+            thWhere: "Where to farm",
+            thNow: "Fissure now",
+            yes: "Yes, open",
+            no: "No",
+            noFissLive: "No active fissures in the data.",
+            noFissOther:
+              "No current fissure data. Load live or paste it via “Load data”.",
+            left: "",
+            min: (m) => `${m} min left`,
+            hm: (h, m) => `${h} h ${m} min left`,
+            steel: "Steel Path",
+            stLoading: "Loading live data …",
+            stLive: (t) => `Live data · ${t}`,
+            stImport: "Imported data",
+            stCache: (d) => `Drop data from ${d}`,
+            stNone: "No data loaded",
+            Common: "Common",
+            Uncommon: "Uncommon",
+            Rare: "Rare",
+            eNoList: "No relic list found.",
+            eEmpty: "Relic list is empty or has an unknown format.",
+            eMis: "No relics found in the mission rewards.",
+            eFis: "Fissure data is not a list.",
+            eNeedRel: "Please paste at least the relic contents (step 1).",
+            eJSON: "That is not valid JSON – was everything copied?",
+            eFile: "Could not read the file.",
+            trying: "Trying …",
+            liveOk: "Live data loaded.",
+            liveBlocked: "Live loading is blocked here. Please paste the data.",
+            noData: "No data loaded yet. Click “Load data” at the top.",
+          },
+        };
+        const load = () => {
+          try {
+            return Object.assign(
+              { sets: [], have: {}, ref: "Intact", lang: "" },
+              JSON.parse(localStorage.getItem("pjp-v1") || "{}"),
+            );
+          } catch (e) {
+            return { sets: [], have: {}, ref: "Intact", lang: "" };
+          }
+        };
+        let S = load();
+        const save = () => {
+          try {
+            localStorage.setItem("pjp-v1", JSON.stringify(S));
+          } catch (e) {}
+        };
+        let L = T[S.lang] ? S.lang : "en";
+        const t = (k, ...a) => {
+          const v = (T[L] && T[L][k]) ?? T.en[k] ?? k;
+          return typeof v === "function" ? v(...a) : v;
+        };
+        const URLS = () => ({
+          relics: "https://drops.warframestat.us/data/relics.json",
+          missions: "https://drops.warframestat.us/data/missionRewards.json",
+          fissures: "https://api.warframestat.us/pc/fissures?language=" + L,
+        });
+        const TIERS = ["Lith", "Meso", "Neo", "Axi", "Requiem", "Omnia"];
+        let D = {
+          relics: new Map(),
+          items: new Map(),
+          sets: new Map(),
+          farm: new Map(),
+          fissures: [],
+          source: "",
+          when: null,
+        };
+
+        function applyLang() {
+          document.documentElement.lang = L;
+          document.title = t("title");
+          for (const el of document.querySelectorAll("[data-i]"))
+            el.textContent = t(el.dataset.i);
+          $("#q").placeholder = t("searchPh");
+          $("#q").setAttribute("aria-label", t("searchAria"));
+          for (const o of $("#ref").options) o.textContent = t(o.value);
+          const u = URLS();
+          [
+            ["#u1", u.relics],
+            ["#u2", u.missions],
+            ["#u3", u.fissures],
+          ].forEach(([id, h]) => {
+            $(id).href = h;
+            $(id).textContent = h.replace("https://", "");
+          });
+          $("#lang").value = L;
+        }
+
+        function parseRelics(j) {
+          const arr = Array.isArray(j) ? j : j && j.relics;
+          if (!Array.isArray(arr)) throw new Error(t("eNoList"));
+          const m = new Map();
+          for (const r of arr) {
+            if (!r || !r.tier || !r.relicName || !Array.isArray(r.rewards))
+              continue;
+            const k = r.tier + " " + r.relicName,
+              e = m.get(k) || { tier: String(r.tier), by: {} };
+            e.by[r.state || "Intact"] = r.rewards.map((x) => ({
+              item: String(x.itemName),
+              rarity: String(x.rarity || ""),
+              chance: Number(x.chance) || 0,
+            }));
+            m.set(k, e);
+          }
+          if (!m.size) throw new Error(t("eEmpty"));
+          return m;
+        }
+        function parseMissions(j) {
+          const farm = new Map(),
+            rx = /^(Lith|Meso|Neo|Axi|Requiem) (\S+) Relic/;
+          const walk = (o, path, mode) => {
+            if (Array.isArray(o)) {
+              for (const v of o) walk(v, path, mode);
+              return;
+            }
+            if (!o || typeof o !== "object" || o.isEvent === true) return;
+            if (typeof o.itemName === "string") {
+              const m = o.itemName.match(rx);
+              if (!m) return;
+              const p = path.filter(
+                (x) =>
+                  x !== "missionRewards" && x !== "rewards" && !/^\d+$/.test(x),
+              );
+              const rot =
+                p.length > 2 && /^[A-C]$/.test(p[p.length - 1]) ? p.pop() : "";
+              const k = m[1] + " " + m[2];
+              if (!farm.has(k)) farm.set(k, new Map());
+              farm
+                .get(k)
+                .set(p.slice(0, 2).join(" – ") + "|" + mode + "|" + rot, {
+                  where: p.slice(0, 2).join(" – "),
+                  mode,
+                  rot,
+                });
+              return;
+            }
+            const md = typeof o.gameMode === "string" ? o.gameMode : mode;
+            for (const [key, v] of Object.entries(o))
+              if (v && typeof v === "object") walk(v, path.concat(key), md);
+          };
+          walk(j, [], "");
+          if (!farm.size) throw new Error(t("eMis"));
+          return new Map([...farm].map(([k, m]) => [k, [...m.values()]]));
+        }
+        function parseFissures(j) {
+          if (!Array.isArray(j)) throw new Error(t("eFis"));
+          return j
+            .map((f) => ({
+              tier: String(f.tier || ""),
+              node: String(f.node || ""),
+              type: String(f.missionType || ""),
+              enemy: String(f.enemy || ""),
+              exp: new Date(f.expiry),
+              storm: !!f.isStorm,
+              hard: !!f.isHard,
+              gone: !!f.expired,
+            }))
+            .filter((f) => !f.gone && !isNaN(f.exp));
+        }
+        function finish(src) {
+          D.items = new Map();
+          for (const [k, r] of D.relics) {
+            for (const x of r.by.Intact || Object.values(r.by)[0] || []) {
+              if (!D.items.has(x.item)) D.items.set(x.item, []);
+              D.items.get(x.item).push(k);
+            }
+          }
+          D.sets = new Map();
+          for (const it of D.items.keys()) {
+            const m = it.match(/^(.+? Prime)(?: .+)?$/);
+            if (!m) continue;
+            if (!D.sets.has(m[1])) D.sets.set(m[1], []);
+            D.sets.get(m[1]).push(it);
+          }
+          for (const v of D.sets.values()) v.sort((a, b) => a.localeCompare(b));
+          D.source = src;
+          if (src !== "cache") D.when = new Date();
+          if (src === "live" || src === "import") {
+            try {
+              localStorage.setItem(
+                "pjp-data",
+                JSON.stringify({
+                  v: 2,
+                  when: D.when,
+                  relics: [...D.relics],
+                  farm: [...D.farm],
+                }),
+              );
+            } catch (e) {}
+          }
+          renderAll();
+        }
+        function loadCache(maxAge) {
+          try {
+            const c = JSON.parse(localStorage.getItem("pjp-data") || "null");
+            if (!c || c.v !== 2 || !c.relics) return false;
+            if (Date.now() - new Date(c.when).getTime() > maxAge) return false;
+            D.relics = new Map(c.relics);
+            D.farm = new Map(c.farm || []);
+            D.fissures = [];
+            D.when = new Date(c.when);
+            finish("cache");
+            return true;
+          } catch (e) {
+            return false;
+          }
+        }
+        async function getJSON(u) {
+          const r = await fetch(u);
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        }
+        const DROP_MAX_AGE = 864e5,
+          FISS_EVERY = 3e5;
+        let lastFiss = 0;
+        async function loadFiss() {
+          lastFiss = Date.now();
+          try {
+            D.fissures = parseFissures(await getJSON(URLS().fissures));
+          } catch (e) {}
+          renderFiss();
+          renderSets();
+          renderBest();
+        }
+        async function live(force) {
+          if (!force && loadCache(DROP_MAX_AGE)) {
+            await loadFiss();
+            return true;
+          }
+          setStatus(t("stLoading"), "");
+          lastFiss = Date.now();
+          const u = URLS(),
+            [a, b, c] = await Promise.allSettled([
+              getJSON(u.relics),
+              getJSON(u.missions),
+              getJSON(u.fissures),
+            ]);
+          const fis = () => {
+            try {
+              return c.status === "fulfilled" ? parseFissures(c.value) : [];
+            } catch (e) {
+              return [];
+            }
+          };
+          try {
+            if (a.status !== "fulfilled") throw a.reason;
+            D.relics = parseRelics(a.value);
+          } catch (e) {
+            if (loadCache(Infinity)) {
+              D.fissures = fis();
+              renderFiss();
+              renderSets();
+              renderBest();
+            } else {
+              D.relics = new Map();
+              D.farm = new Map();
+              D.fissures = [];
+              finish("none");
+            }
+            return false;
+          }
+          try {
+            D.farm =
+              b.status === "fulfilled" ? parseMissions(b.value) : new Map();
+          } catch (e) {
+            D.farm = new Map();
+          }
+          D.fissures = fis();
+          finish("live");
+          return true;
+        }
+
+        const rel = (p) => D.items.get(p) || [];
+        const active = (ti) =>
+          D.fissures.some((f) => f.tier === ti && f.exp > Date.now());
+        const fmt = (n) =>
+          new Intl.NumberFormat(L, {
+            maximumFractionDigits: n < 10 ? 2 : 1,
+          }).format(n) + " %";
+        function setStatus(x, cls) {
+          const s = $("#status");
+          s.textContent = x;
+          s.className = "pill " + cls;
+        }
+        function info(k, item) {
+          const r = D.relics.get(k),
+            l = r.by[S.ref] || r.by.Intact || [];
+          return l.find((y) => y.item === item) || { rarity: "", chance: 0 };
+        }
+        const locTxt = (l) => {
+          const e = [l.mode, l.rot && t("rot") + " " + l.rot]
+            .filter(Boolean)
+            .join(", ");
+          return l.where + (e ? ` (${e})` : "");
+        };
+        function farmTxt(k) {
+          const a = D.farm.get(k);
+          if (!D.farm.size) return t("farmUnknown");
+          if (!a) return t("vaulted");
+          return (
+            a.slice(0, 2).map(locTxt).join(" · ") +
+            (a.length > 2 ? " · " + t("more", a.length - 2) : "")
+          );
+        }
+        const left = (m) => {
+          const x = m < 60 ? t("min", m) : t("hm", Math.floor(m / 60), m % 60);
+          return t("left") ? t("left") + " " + x : x;
+        };
+
+        function renderSearch() {
+          if (!D.sets.size) {
+            $("#res").innerHTML = `<li class="empty">${esc(t("noData"))}</li>`;
+            return;
+          }
+          const q = $("#q").value.trim().toLowerCase();
+          const list = [...D.sets.keys()]
+            .filter((s) => !q || s.toLowerCase().includes(q))
+            .sort((a, b) => a.localeCompare(b))
+            .slice(0, 60);
+          $("#res").innerHTML = list.length
+            ? list
+                .map((s) => {
+                  const on = S.sets.includes(s),
+                    parts = D.sets.get(s),
+                    vault =
+                      D.farm.size &&
+                      !parts.some((p) => rel(p).some((k) => D.farm.has(k)));
+                  return `<li><span><b>${esc(s)}</b><small>${esc(t("parts", parts.length))}${vault ? " · " + esc(t("fullyVaulted")) : ""}</small></span><button data-add="${esc(s)}" ${on ? "disabled" : ""}>${esc(on ? t("onList") : t("add"))}</button></li>`;
+                })
+                .join("")
+            : `<li class="empty">${esc(t("noSet"))}</li>`;
+        }
+        function renderSets() {
+          if (!D.relics.size && S.sets.length) {
+            $("#sets").innerHTML = `<p class="empty">${esc(t("noData"))}</p>`;
+            return;
+          }
+          if (!S.sets.length) {
+            $("#sets").innerHTML =
+              `<p class="empty">${esc(t("emptyWish"))}</p>`;
+            return;
+          }
+          $("#sets").innerHTML = S.sets
+            .map((s) => {
+              const parts = D.sets.get(s);
+              if (!parts)
+                return `<article class="set"><header><h3>${esc(s)}</h3><button data-rm="${esc(s)}">${esc(t("remove"))}</button></header><p class="empty">${esc(t("notInData"))}</p></article>`;
+              const done = parts.filter((p) => S.have[p]).length;
+              return `<article class="set"><header><h3>${esc(s)}</h3><span class="count">${done}/${parts.length}</span><button data-rm="${esc(s)}" aria-label="${esc(t("removeAria", s))}">${esc(t("remove"))}</button></header>
+    <div class="bar"><i style="width:${Math.round((done / parts.length) * 100)}%"></i></div><ul>${parts
+      .map((p) => {
+        const chips = rel(p)
+          .map((k) => ({ k, x: info(k, p), f: D.farm.has(k) }))
+          .sort((a, b) => b.f - a.f || b.x.chance - a.x.chance);
+        return `<li class="${S.have[p] ? "got" : ""}"><label><input type="checkbox" data-have="${esc(p)}" ${S.have[p] ? "checked" : ""}> ${esc(p.slice(s.length).trim() || t("set"))}</label>
+      <div class="chips">${chips.map(({ k, x, f }) => `<span class="chip ${D.farm.size ? (f ? "farm" : "vault") : ""}" title="${esc(farmTxt(k))}">${active(D.relics.get(k).tier) ? `<i class="dot" aria-label="${esc(t("riftOpen"))}"></i>` : ""}${esc(k)} <em>${esc(t(x.rarity) || x.rarity)} ${fmt(x.chance)}</em></span>`).join("") || `<em>${esc(t("noRelics"))}</em>`}</div></li>`;
+      })
+      .join("")}</ul></article>`;
+            })
+            .join("");
+        }
+        function renderBest() {
+          const need = new Map();
+          for (const s of S.sets)
+            for (const p of D.sets.get(s) || [])
+              if (!S.have[p])
+                for (const k of rel(p)) {
+                  if (!need.has(k)) need.set(k, []);
+                  need.get(k).push(p);
+                }
+          const rows = [...need]
+            .map(([k, ps]) => ({
+              k,
+              ps,
+              f: D.farm.has(k),
+              a: active(D.relics.get(k).tier),
+            }))
+            .sort(
+              (x, y) =>
+                y.f - x.f ||
+                y.ps.length - x.ps.length ||
+                y.a - x.a ||
+                x.k.localeCompare(y.k),
+            )
+            .slice(0, 15);
+          $("#best").innerHTML = rows.length
+            ? `<table class="stack"><thead><tr><th>${esc(t("thRelic"))}</th><th>${esc(t("thNeed"))}</th><th>${esc(t("thWhere"))}</th><th>${esc(t("thNow"))}</th></tr></thead><tbody>${rows.map((r) => `<tr><td><b>${esc(r.k)}</b></td><td>${r.ps.map(esc).join(", ")}</td><td class="${D.farm.size && !r.f ? "no" : ""}">${esc(farmTxt(r.k))}</td><td class="${r.a ? "ok" : ""}">${esc(r.a ? t("yes") : t("no"))}</td></tr>`).join("")}</tbody></table>`
+            : `<p class="empty">${esc(t("bestEmpty"))}</p>`;
+        }
+        function renderFiss() {
+          const now = Date.now(),
+            list = D.fissures.filter((f) => f.exp > now);
+          if (!list.length) {
+            $("#fiss").innerHTML =
+              `<p class="empty">${esc(D.source === "live" ? t("noFissLive") : t("noFissOther"))}</p>`;
+            return;
+          }
+          $("#fiss").innerHTML = TIERS.filter((ti) =>
+            list.some((f) => f.tier === ti),
+          )
+            .map(
+              (ti) =>
+                `<div class="tier"><h3>${esc(ti)}</h3>${list
+                  .filter((f) => f.tier === ti)
+                  .sort((a, b) => a.exp - b.exp)
+                  .map((f) => {
+                    const m = Math.max(0, Math.round((f.exp - now) / 60000));
+                    return `<p>${esc(f.type)}${f.hard ? `<span class="tag">${esc(t("steel"))}</span>` : ""}${f.storm ? '<span class="tag">Railjack</span>' : ""}<small>${esc(f.node)} · ${esc(f.enemy)} · ${esc(left(m))}</small></p>`;
+                  })
+                  .join("")}</div>`,
+            )
+            .join("");
+        }
+        function renderAll() {
+          const st = {
+            live: () =>
+              t(
+                "stLive",
+                D.when
+                  ? D.when.toLocaleTimeString(L, {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })
+                  : "",
+              ),
+            import: () => t("stImport"),
+            cache: () =>
+              t(
+                "stCache",
+                D.when
+                  ? D.when.toLocaleString(L, {
+                      dateStyle: "short",
+                      timeStyle: "short",
+                    })
+                  : "",
+              ),
+            none: () => t("stNone"),
+          };
+          setStatus(
+            st[D.source] ? st[D.source]() : "",
+            D.source === "live" ? "live" : D.source === "none" ? "warn" : "",
+          );
+          $("#ref").value = S.ref;
+          renderSearch();
+          renderSets();
+          renderBest();
+          renderFiss();
+        }
+
+        $("#q").addEventListener("input", renderSearch);
+        $("#ref").addEventListener("change", (e) => {
+          S.ref = e.target.value;
+          save();
+          renderSets();
+        });
+        $("#lang").addEventListener("change", (e) => {
+          L = e.target.value;
+          S.lang = L;
+          save();
+          applyLang();
+          renderAll();
+        });
+        document.addEventListener("click", (e) => {
+          const a = e.target.closest("[data-add]"),
+            r = e.target.closest("[data-rm]");
+          if (a) {
+            const s = a.dataset.add;
+            if (!S.sets.includes(s)) S.sets.unshift(s);
+            save();
+            renderAll();
+          }
+          if (r) {
+            S.sets = S.sets.filter((x) => x !== r.dataset.rm);
+            save();
+            renderAll();
+          }
+        });
+        document.addEventListener("change", (e) => {
+          const h = e.target.closest("[data-have]");
+          if (h) {
+            if (h.checked) S.have[h.dataset.have] = true;
+            else delete S.have[h.dataset.have];
+            save();
+            renderSets();
+            renderBest();
+          }
+          const f = e.target.closest("input[type=file][data-for]");
+          if (f && f.files[0])
+            f.files[0]
+              .text()
+              .then((x) => {
+                $("#" + f.dataset.for).value = x;
+              })
+              .catch(() => {
+                $("#dmsg").textContent = t("eFile");
+              });
+        });
+        const dlg = $("#dlg");
+        $("#openData").addEventListener("click", () => {
+          $("#dmsg").textContent = "";
+          dlg.classList.add("open");
+          $("#tRel").focus();
+        });
+        $("#close").addEventListener("click", () =>
+          dlg.classList.remove("open"),
+        );
+        dlg.addEventListener("click", (e) => {
+          if (e.target === dlg) dlg.classList.remove("open");
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") dlg.classList.remove("open");
+        });
+        $("#retry").addEventListener("click", async () => {
+          $("#dmsg").textContent = t("trying");
+          const ok = await live(true);
+          $("#dmsg").textContent = ok ? t("liveOk") : t("liveBlocked");
+          if (ok) dlg.classList.remove("open");
+        });
+        $("#apply").addEventListener("click", () => {
+          try {
+            const rj = $("#tRel").value.trim();
+            if (!rj) throw new Error(t("eNeedRel"));
+            const relics = parseRelics(JSON.parse(rj)),
+              mj = $("#tMis").value.trim(),
+              fj = $("#tFis").value.trim();
+            const farm = mj ? parseMissions(JSON.parse(mj)) : new Map(),
+              fis = fj ? parseFissures(JSON.parse(fj)) : [];
+            D.relics = relics;
+            D.farm = farm;
+            D.fissures = fis;
+            finish("import");
+            dlg.classList.remove("open");
+          } catch (err) {
+            $("#dmsg").textContent =
+              err instanceof SyntaxError ? t("eJSON") : err.message;
+          }
+        });
+        setInterval(() => {
+          if (document.visibilityState === "hidden") return;
+          if (Date.now() - lastFiss >= FISS_EVERY) loadFiss();
+          else {
+            renderFiss();
+            renderSets();
+          }
+        }, 60000);
+        document.addEventListener("visibilitychange", () => {
+          if (
+            document.visibilityState === "visible" &&
+            Date.now() - lastFiss >= FISS_EVERY
+          )
+            loadFiss();
+        });
+        applyLang();
+        live();
+      }
+    </script>
+  </body>
+</html>
