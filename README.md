@@ -40,12 +40,15 @@ If the live requests fail, the page uses the last cached dataset. If there is no
 
 Everything is stored in the visitor's browser via `localStorage`. Nothing is sent to or stored on a server operated by this project.
 
+> [!WARNING]
+> **Your wishlist lives only in your browser.**
+> Clearing your browsing history or site data, or using private/incognito mode, **permanently deletes your list**.
+> It is not synced between devices or browsers, and there is no server-side backup.
+
 | Key | Contents |
 |---|---|
 | `pjp-v1` | Wishlist, owned parts, selected refinement, language |
 | `pjp-data` | Cached copy of the last loaded relic and mission data |
-
-Clearing the browser's site data resets the planner.
 
 ## Running locally
 
@@ -64,22 +67,6 @@ python3 -m http.server 8000
 # then open http://localhost:8000
 ```
 
-## Deployment
-
-Any static host works. For GitHub Pages:
-
-1. Push `index.html` to the repository.
-2. Go to **Settings → Pages**.
-3. Under **Build and deployment**, choose **Deploy from a branch**, select `main` and `/ (root)`, then save.
-4. The site will be available at `https://<your-username>.github.io/<repo-name>/`.
-
-## Adding a language
-
-1. Add a new block to the `T` object in `index.html` (copy the `en` block and translate the values).
-2. Add a matching `<option>` to the `#lang` select.
-
-Missing keys automatically fall back to English. Item names stay in English because the drop data is only available in English.
-
 ## Privacy
 
 - No cookies, no tracking, no analytics.
@@ -88,5 +75,12 @@ Missing keys automatically fall back to English. Item names stay in English beca
 
 ## Credits
 
+- Built with the help of [Claude](https://claude.ai) by Anthropic
+
 - Game data: [Warframe Community Developers (WFCD)](https://github.com/WFCD)
 - Warframe © Digital Extremes Ltd.
+
+## License
+
+The source code of this project is released under the [MIT License](LICENSE).
+This license covers only the code in this repository. It does not cover Warframe, its names or any content owned by Digital Extremes Ltd.
