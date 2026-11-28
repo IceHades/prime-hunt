@@ -461,6 +461,38 @@
         color: var(--rust);
         min-height: 1.4em;
       }
+      .crumbs {
+        font-size: 14px;
+        margin: 0 0 8px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 14px;
+      }
+      .crumbs a {
+        color: var(--gold);
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .crumbs a:hover {
+        text-decoration: underline;
+      }
+      .bkh {
+        font-size: 19px;
+        margin: 18px 0 6px;
+      }
+      .row.start {
+        justify-content: flex-start;
+      }
+      #bkText {
+        margin-top: 8px;
+      }
+      #bkFile {
+        margin-top: 4px;
+        max-width: 100%;
+      }
+      .msg.good {
+        color: var(--void);
+      }
       footer {
         font-size: 13px;
         color: var(--mute);
@@ -527,11 +559,16 @@
     <header class="top">
       <div class="wrap">
         <div>
+          <nav class="crumbs" aria-label="Tools">
+            <a href="../" data-i="navHub"></a
+            ><a href="../resource-calculator/" data-i="navOther"></a>
+          </nav>
           <h1 data-i="title">Prime Hunt Planner</h1>
           <p class="sub" data-i="sub"></p>
         </div>
         <div class="stat">
           <span class="pill" id="status"></span
+          ><button id="bkOpen" data-i="bkBtn"></button
           ><button id="openData" data-i="loadData"></button>
           <select id="lang" aria-label="Sprache / Language">
             <option value="en">English</option>
@@ -646,6 +683,33 @@
       </div>
     </div>
 
+    <div
+      class="overlay"
+      id="bdlg"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="h-bk"
+    >
+      <div class="dlg">
+        <h2 id="h-bk" data-i="bkH"></h2>
+        <p data-i="bkP"></p>
+        <h3 class="bkh" data-i="bkExpH"></h3>
+        <div class="row start">
+          <button class="main" id="bkDown" data-i="bkDown"></button
+          ><button id="bkCopy" data-i="bkCopy"></button>
+        </div>
+        <h3 class="bkh" data-i="bkImpH"></h3>
+        <p data-i="bkImpP"></p>
+        <input type="file" accept=".json,application/json" id="bkFile" />
+        <textarea id="bkText"></textarea>
+        <p class="msg" id="bkMsg" role="status"></p>
+        <div class="row">
+          <button id="bkClose" data-i="close"></button
+          ><button class="main" id="bkApply" data-i="bkApply"></button>
+        </div>
+      </div>
+    </div>
+
     <script>
       {
         const $ = (s) => document.querySelector(s);
@@ -689,6 +753,33 @@
               "Deine Liste wird nur in deinem Browser gespeichert (localStorage), nicht auf einem Server.",
             warnH: "Achtung:",
             warn: "Deine Liste wird nur in diesem Browser gespeichert. Wenn du den Browserverlauf bzw. die Website-Daten löschst oder im privaten Modus surfst, ist sie weg. Auf anderen Geräten oder Browsern siehst du sie nicht.",
+            bkBtn: "Backup",
+            bkH: "Backup",
+            bkP: "Speichere deine Daten als Datei, um sie zu sichern oder auf ein anderes Gerät oder in einen anderen Browser mitzunehmen.",
+            bkExpH: "Exportieren",
+            bkDown: "Datei herunterladen",
+            bkCopy: "In Zwischenablage kopieren",
+            bkImpH: "Importieren",
+            bkImpP:
+              "Wähle eine Backup-Datei oder füge ihren Inhalt unten ein. Der Import ersetzt deine aktuellen Daten.",
+            bkApply: "Importieren",
+            bkAria: "Backup-Inhalt",
+            bkDownOk: "Download gestartet.",
+            bkDownFail:
+              "Download ist hier blockiert. Nutze stattdessen „In Zwischenablage kopieren“.",
+            bkCopyOk: "In die Zwischenablage kopiert.",
+            bkCopyFail:
+              "Kopieren ist hier blockiert. Der Inhalt steht unten: markiere ihn und kopiere ihn von Hand.",
+            bkEmpty: "Wähle zuerst eine Datei oder füge ein Backup ein.",
+            bkJSON: "Das ist kein gültiges JSON.",
+            bkWrong: "Dieses Backup gehört zu einem anderen Tool.",
+            bkBad: "Diese Datei sieht nicht wie ein Backup dieses Tools aus.",
+            bkConfirm:
+              "Das ersetzt deine aktuellen Daten. Klick zur Bestätigung noch einmal auf „Importieren“.",
+            bkDone: "Backup importiert.",
+            bkFileErr: "Datei konnte nicht gelesen werden.",
+            navHub: "← Alle Tools",
+            navOther: "Ressourcen-Rechner →",
             dlgH: "Echte Daten laden",
             dlgP: "Die Seite versucht die Daten automatisch zu laden. Wo das blockiert ist, kannst du sie selbst holen: Link öffnen, alles markieren und kopieren, hier einfügen – oder die gespeicherte .json-Datei wählen.",
             d1: "Relikt-Inhalte (Pflicht)",
@@ -777,6 +868,33 @@
               "Your list is stored only in your browser (localStorage), never on a server.",
             warnH: "Heads-up:",
             warn: "Your list is stored only in this browser. Clearing your browsing history or site data, or using private mode, deletes it. It does not sync to other devices or browsers.",
+            bkBtn: "Backup",
+            bkH: "Backup",
+            bkP: "Save your data as a file to keep it safe or move it to another device or browser.",
+            bkExpH: "Export",
+            bkDown: "Download file",
+            bkCopy: "Copy to clipboard",
+            bkImpH: "Import",
+            bkImpP:
+              "Pick a backup file or paste its content below. Importing replaces your current data.",
+            bkApply: "Import",
+            bkAria: "Backup content",
+            bkDownOk: "Download started.",
+            bkDownFail:
+              "Download is blocked here. Use “Copy to clipboard” instead.",
+            bkCopyOk: "Copied to clipboard.",
+            bkCopyFail:
+              "Copying is blocked here. The content is shown below: select it and copy it by hand.",
+            bkEmpty: "Pick a file or paste a backup first.",
+            bkJSON: "This is not valid JSON.",
+            bkWrong: "This backup belongs to a different tool.",
+            bkBad: "This file does not look like a backup of this tool.",
+            bkConfirm:
+              "This replaces your current data. Click “Import” again to confirm.",
+            bkDone: "Backup imported.",
+            bkFileErr: "Could not read the file.",
+            navHub: "← All tools",
+            navOther: "Resource Calculator →",
             dlgH: "Load real data",
             dlgP: "The page tries to load the data automatically. Where that is blocked, fetch it yourself: open the link, select all, copy and paste it here – or pick the saved .json file.",
             d1: "Relic contents (required)",
@@ -895,6 +1013,7 @@
             $(id).textContent = h.replace("https://", "");
           });
           $("#lang").value = L;
+          $("#bkText").setAttribute("aria-label", t("bkAria"));
         }
 
         function parseRelics(j) {
@@ -1353,6 +1472,152 @@
             $("#dmsg").textContent =
               err instanceof SyntaxError ? t("eJSON") : err.message;
           }
+        });
+        const bkData = () => ({ sets: S.sets, have: S.have, ref: S.ref });
+        const bkClean = (d) => {
+          if (!d || typeof d !== "object" || !Array.isArray(d.sets))
+            throw new Error("bad");
+          const sets = [
+            ...new Set(
+              d.sets.filter((x) => typeof x === "string" && x.length < 120),
+            ),
+          ].slice(0, 500);
+          const have = {};
+          for (const [k, v] of Object.entries(
+            d.have && typeof d.have === "object" ? d.have : {},
+          ))
+            if (v === true && k.length < 200) have[k] = true;
+          return {
+            sets,
+            have,
+            ref: ["Intact", "Exceptional", "Flawless", "Radiant"].includes(
+              d.ref,
+            )
+              ? d.ref
+              : "Intact",
+          };
+        };
+        const bkApply = (c) => {
+          S.sets = c.sets;
+          S.have = c.have;
+          S.ref = c.ref;
+          save();
+          renderAll();
+        };
+        const BK_APP = "prime-hunt";
+        const bdlg = $("#bdlg");
+        let bkArmed = false;
+        const bkMsg = (x, good) => {
+          const m = $("#bkMsg");
+          m.textContent = x;
+          m.className = "msg" + (good ? " good" : "");
+        };
+        const bkText = () =>
+          JSON.stringify(
+            {
+              app: BK_APP,
+              v: 1,
+              exported: new Date().toISOString(),
+              data: bkData(),
+            },
+            null,
+            2,
+          );
+        $("#bkOpen").addEventListener("click", () => {
+          bkArmed = false;
+          bkMsg("");
+          $("#bkText").value = "";
+          $("#bkFile").value = "";
+          bdlg.classList.add("open");
+          $("#bkDown").focus();
+        });
+        $("#bkClose").addEventListener("click", () =>
+          bdlg.classList.remove("open"),
+        );
+        bdlg.addEventListener("click", (e) => {
+          if (e.target === bdlg) bdlg.classList.remove("open");
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") bdlg.classList.remove("open");
+        });
+        $("#bkDown").addEventListener("click", () => {
+          try {
+            const b = new Blob([bkText()], { type: "application/json" }),
+              u = URL.createObjectURL(b),
+              a = document.createElement("a");
+            a.href = u;
+            a.download =
+              "prime-hunt-backup-" +
+              new Date().toISOString().slice(0, 10) +
+              ".json";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(u), 2000);
+            bkMsg(t("bkDownOk"), true);
+          } catch (e) {
+            bkMsg(t("bkDownFail"));
+          }
+        });
+        $("#bkCopy").addEventListener("click", async () => {
+          const x = bkText();
+          try {
+            await navigator.clipboard.writeText(x);
+            bkMsg(t("bkCopyOk"), true);
+          } catch (e) {
+            const ta = $("#bkText");
+            ta.value = x;
+            ta.focus();
+            ta.select();
+            bkMsg(t("bkCopyFail"));
+          }
+        });
+        $("#bkFile").addEventListener("change", (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          bkArmed = false;
+          f.text()
+            .then((x) => {
+              $("#bkText").value = x;
+              bkMsg("");
+            })
+            .catch(() => bkMsg(t("bkFileErr")));
+        });
+        $("#bkText").addEventListener("input", () => {
+          bkArmed = false;
+        });
+        $("#bkApply").addEventListener("click", () => {
+          const raw = $("#bkText").value.trim();
+          if (!raw) {
+            bkMsg(t("bkEmpty"));
+            return;
+          }
+          let obj;
+          try {
+            obj = JSON.parse(raw);
+          } catch (e) {
+            bkMsg(t("bkJSON"));
+            return;
+          }
+          if (obj && obj.app && obj.app !== BK_APP) {
+            bkMsg(t("bkWrong"));
+            return;
+          }
+          let clean;
+          try {
+            clean = bkClean(obj && obj.data ? obj.data : obj);
+          } catch (e) {
+            bkMsg(t("bkBad"));
+            return;
+          }
+          if (!bkArmed) {
+            bkArmed = true;
+            bkMsg(t("bkConfirm"));
+            return;
+          }
+          bkArmed = false;
+          bkApply(clean);
+          bkMsg(t("bkDone"), true);
         });
         setInterval(() => {
           if (document.visibilityState === "hidden") return;

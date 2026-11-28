@@ -1,5 +1,7 @@
 # Prime Hunt Planner
 
+**Live:** https://icehades.github.io/prime-hunt/ · [All tools](https://icehades.github.io/)
+
 A lightweight web tool for Warframe players to plan their Prime farming.
 Pick the Prime sets you want, tick off the parts you already own, and instantly see which relics you still need, whether they can currently be farmed, and which Void Fissures are open right now.
 
