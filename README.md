@@ -9,15 +9,6 @@ Pick the Prime sets you want, tick off the parts you already own, and instantly 
 > Warframe and all related names, content and materials are trademarks and/or copyrights of Digital Extremes Ltd.
 > No official logos or game assets are used.
 
-### Storage
-
-Everything is stored in your Browser.
-
-> [!WARNING]
-> **Your wishlist lives only in your browser.**
-> Clearing your browsing history or site data, or using private/incognito mode, **permanently deletes your list**.
-> It is not synced between devices or browsers, and there is no server-side backup.
-
 ## Features
 
 - **Prime set search**: find any Prime set that drops from relics
@@ -28,6 +19,7 @@ Everything is stored in your Browser.
 - **Active Void Fissures**: grouped by tier, with time remaining and Steel Path / Railjack tags
 - **Multilingual**: English by default, German available via the language switch (your choice is remembered)
 - **Offline fallback**: the last loaded dataset is cached, and data can also be imported by hand
+- **Backup**: export your data as a file and import it on another device or browser
 
 ## How it works
 
@@ -40,7 +32,8 @@ The page is designed to keep the load on the WFCD servers low:
 - **Drop data** (relics and mission rewards, about 3.5 MB together) is fetched **at most once every 24 hours** per browser. In between, the copy saved in `localStorage` is used. The browser's HTTP cache is allowed as well.
 - **Fissures** (a few KB) are fetched on page load and refreshed **every 5 minutes** while the tab is visible. Hidden tabs make no requests.
 - **Retry live** in the _Load data_ dialog forces a full refresh.
-  If the live requests fail, the page uses the last cached dataset, however old. You can also load the data by hand with the **Load data** dialog: paste the JSON or pick a saved `.json` file.
+
+If the live requests fail, the page uses the last cached dataset, however old. You can also load the data by hand with the **Load data** dialog: paste the JSON or pick a saved `.json` file.
 
 ### Data sources
 
@@ -54,7 +47,14 @@ All game data comes from the community project [WFCD](https://github.com/WFCD) (
 
 A relic counts as **farmable** if it appears in the regular (non-event) mission rewards. Otherwise it counts as **vaulted**.
 
-If the live requests fail, the page uses the last cached dataset. If there is none, it shows clearly labelled sample data. You can also load the data by hand with the **Load data** dialog: paste the JSON or pick a saved `.json` file.
+### Storage
+
+Everything is stored in your browser via `localStorage`. Nothing is sent to or stored on a server operated by this project.
+
+> [!WARNING]
+> **Your wishlist lives only in your browser.**
+> Clearing your browsing history or site data, or using private/incognito mode, **permanently deletes your list**.
+> It is not synced between devices or browsers. Use the **Backup** button to save it as a file.
 
 ## Privacy
 
@@ -66,7 +66,6 @@ If the live requests fail, the page uses the last cached dataset. If there is no
 ## Credits
 
 - Built with the help of [Claude](https://claude.ai) by Anthropic
-
 - Game data: [Warframe Community Developers (WFCD)](https://github.com/WFCD)
 - Warframe © Digital Extremes Ltd.
 
